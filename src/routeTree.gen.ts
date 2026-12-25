@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as EducationRouteImport } from './routes/education'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CertificatesRouteImport } from './routes/certificates'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
@@ -22,8 +23,10 @@ import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as DevArchitectureRouteImport } from './routes/dev.architecture'
 import { Route as AdminProjectsRouteImport } from './routes/admin.projects'
 import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
+import { Route as AdminMcpRouteImport } from './routes/admin.mcp'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminEducationRouteImport } from './routes/admin.education'
+import { Route as AdminCertificatesRouteImport } from './routes/admin.certificates'
 
 const ProjectsRoute = ProjectsRouteImport.update({
   id: '/projects',
@@ -38,6 +41,11 @@ const EducationRoute = EducationRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CertificatesRoute = CertificatesRouteImport.update({
+  id: '/certificates',
+  path: '/certificates',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -90,6 +98,11 @@ const AdminMessagesRoute = AdminMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminMcpRoute = AdminMcpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -100,16 +113,24 @@ const AdminEducationRoute = AdminEducationRouteImport.update({
   path: '/education',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminCertificatesRoute = AdminCertificatesRouteImport.update({
+  id: '/certificates',
+  path: '/certificates',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/certificates': typeof CertificatesRoute
   '/contact': typeof ContactRoute
   '/education': typeof EducationRoute
   '/projects': typeof ProjectsRouteWithChildren
+  '/admin/certificates': typeof AdminCertificatesRoute
   '/admin/education': typeof AdminEducationRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mcp': typeof AdminMcpRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/projects': typeof AdminProjectsRoute
   '/dev/architecture': typeof DevArchitectureRoute
@@ -121,10 +142,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/certificates': typeof CertificatesRoute
   '/contact': typeof ContactRoute
   '/education': typeof EducationRoute
+  '/admin/certificates': typeof AdminCertificatesRoute
   '/admin/education': typeof AdminEducationRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mcp': typeof AdminMcpRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/projects': typeof AdminProjectsRoute
   '/dev/architecture': typeof DevArchitectureRoute
@@ -138,11 +162,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/certificates': typeof CertificatesRoute
   '/contact': typeof ContactRoute
   '/education': typeof EducationRoute
   '/projects': typeof ProjectsRouteWithChildren
+  '/admin/certificates': typeof AdminCertificatesRoute
   '/admin/education': typeof AdminEducationRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/mcp': typeof AdminMcpRoute
   '/admin/messages': typeof AdminMessagesRoute
   '/admin/projects': typeof AdminProjectsRoute
   '/dev/architecture': typeof DevArchitectureRoute
@@ -157,11 +184,14 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/certificates'
     | '/contact'
     | '/education'
     | '/projects'
+    | '/admin/certificates'
     | '/admin/education'
     | '/admin/login'
+    | '/admin/mcp'
     | '/admin/messages'
     | '/admin/projects'
     | '/dev/architecture'
@@ -173,10 +203,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/certificates'
     | '/contact'
     | '/education'
+    | '/admin/certificates'
     | '/admin/education'
     | '/admin/login'
+    | '/admin/mcp'
     | '/admin/messages'
     | '/admin/projects'
     | '/dev/architecture'
@@ -189,11 +222,14 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/certificates'
     | '/contact'
     | '/education'
     | '/projects'
+    | '/admin/certificates'
     | '/admin/education'
     | '/admin/login'
+    | '/admin/mcp'
     | '/admin/messages'
     | '/admin/projects'
     | '/dev/architecture'
@@ -207,6 +243,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
+  CertificatesRoute: typeof CertificatesRoute
   ContactRoute: typeof ContactRoute
   EducationRoute: typeof EducationRoute
   ProjectsRoute: typeof ProjectsRouteWithChildren
@@ -235,6 +272,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/certificates': {
+      id: '/certificates'
+      path: '/certificates'
+      fullPath: '/certificates'
+      preLoaderRoute: typeof CertificatesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -307,6 +351,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMessagesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/mcp': {
+      id: '/admin/mcp'
+      path: '/mcp'
+      fullPath: '/admin/mcp'
+      preLoaderRoute: typeof AdminMcpRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/login': {
       id: '/admin/login'
       path: '/login'
@@ -321,20 +372,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEducationRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/certificates': {
+      id: '/admin/certificates'
+      path: '/certificates'
+      fullPath: '/admin/certificates'
+      preLoaderRoute: typeof AdminCertificatesRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
+  AdminCertificatesRoute: typeof AdminCertificatesRoute
   AdminEducationRoute: typeof AdminEducationRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminMcpRoute: typeof AdminMcpRoute
   AdminMessagesRoute: typeof AdminMessagesRoute
   AdminProjectsRoute: typeof AdminProjectsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminCertificatesRoute: AdminCertificatesRoute,
   AdminEducationRoute: AdminEducationRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminMcpRoute: AdminMcpRoute,
   AdminMessagesRoute: AdminMessagesRoute,
   AdminProjectsRoute: AdminProjectsRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -360,6 +422,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
+  CertificatesRoute: CertificatesRoute,
   ContactRoute: ContactRoute,
   EducationRoute: EducationRoute,
   ProjectsRoute: ProjectsRouteWithChildren,

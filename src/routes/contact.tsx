@@ -38,20 +38,20 @@ function Contact() {
 
   return (
     <PageShell>
-      <div className="pb-32 pt-40 lg:pt-56">
+      <div className="pb-24 pt-32 sm:pb-32 sm:pt-40 lg:pt-56">
         <section className="responsive-shell">
-          <div className="grid gap-24 lg:grid-cols-2 items-start">
+          <div className="grid items-start gap-16 sm:gap-24 lg:grid-cols-2">
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
               <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary mb-8 block">Connect</span>
-              <h1 className="font-display text-7xl md:text-9xl leading-[0.85] tracking-tight mb-16">
+              <h1 className="font-display text-[clamp(3rem,12vw,8.5rem)] leading-[0.85] tracking-tight mb-10 sm:mb-16">
                 Start a <br /> <span className="text-muted-foreground/30 italic">New</span> Chapter.
               </h1>
               
-              <div className="space-y-12">
+              <div className="space-y-10 sm:space-y-12">
                 <div className="space-y-4">
                   <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">General Inquiries</span>
                   <a href="mailto:zeyad.shosha@outlook.com" className="block text-3xl font-display hover:text-primary transition-colors">zeyad.shosha@outlook.com</a>

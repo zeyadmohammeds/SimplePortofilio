@@ -19,7 +19,7 @@ interface AppCtx {
   setTheme: (t: Theme) => void;
   toggleTheme: () => void;
   token: string | null;
-  setToken: (t: string | null) => void;
+  setToken: (t: string | null, remember?: boolean) => void;
   user: CurrentUser | null;
   isAdmin: boolean;
   logout: () => void;
@@ -46,7 +46,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (typeof window === "undefined") return;
     const m = window.localStorage.getItem("portfolio-mode") as Mode | null;
     const t = window.localStorage.getItem("portfolio-theme") as Theme | null;
-    const tk = window.localStorage.getItem("portfolio-token");
+    const tk =
+      window.localStorage.getItem("portfolio-token") ??
+      window.sessionStorage.getItem("portfolio-token");
     if (m) setMode(m);
     if (t) setTheme(t);
     if (tk) {
@@ -66,12 +68,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem("portfolio-mode", mode);
   }, [mode]);
 
-  const setToken = useCallback((t: string | null) => {
+  const setToken = useCallback((t: string | null, remember = true) => {
     setTokenState(t);
     setUser(userFromToken(t));
     if (typeof window !== "undefined") {
-      if (t) window.localStorage.setItem("portfolio-token", t);
-      else window.localStorage.removeItem("portfolio-token");
+      window.localStorage.removeItem("portfolio-token");
+      window.sessionStorage.removeItem("portfolio-token");
+      if (t) {
+        if (remember) window.localStorage.setItem("portfolio-token", t);
+        else window.sessionStorage.setItem("portfolio-token", t);
+      }
     }
   }, []);
 

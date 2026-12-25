@@ -5,7 +5,9 @@ export const Route = createFileRoute("/admin")({
     // Allow /admin/login through. Everything else requires an admin session.
     if (location.pathname === "/admin/login") return;
     if (typeof window === "undefined") return;
-    const token = window.localStorage.getItem("portfolio-token");
+    const token =
+      window.localStorage.getItem("portfolio-token") ??
+      window.sessionStorage.getItem("portfolio-token");
     if (!token) {
       throw redirect({ to: "/admin/login", search: { redirect: location.pathname } });
     }
@@ -26,10 +28,12 @@ export const Route = createFileRoute("/admin")({
       const role = rawRole.toLowerCase();
       if (expired || role !== "admin") {
         window.localStorage.removeItem("portfolio-token");
+        window.sessionStorage.removeItem("portfolio-token");
         throw redirect({ to: "/admin/login", search: { redirect: location.pathname } });
       }
     } catch {
       window.localStorage.removeItem("portfolio-token");
+      window.sessionStorage.removeItem("portfolio-token");
       throw redirect({ to: "/admin/login", search: { redirect: location.pathname } });
     }
   },

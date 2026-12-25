@@ -14,7 +14,11 @@ import {
   Sparkles,
   Command,
   Cpu,
+  Award,
+  Bot,
 } from "lucide-react";
+import { useMemo } from "react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminDashboard,
@@ -48,7 +52,45 @@ function AdminDashboard() {
   const { user, token } = useApp();
   const projects = useApi<any[]>("/api/projects");
   const education = useApi<any[]>("/api/education");
+  const certificates = useApi<any[]>("/api/certificates");
   const messages = useApi<any[]>("/api/contact", [], token);
+
+  // ---- Derived analytics (computed client-side from registry data) ----
+  const analytics = useMemo(() => {
+    const certs = certificates.data ?? [];
+    const msgs = messages.data ?? [];
+
+    const bySkill = new Map<string, number>();
+    const byYear = new Map<string, number>();
+    for (const c of certs) {
+      const skill = (c.skill as string) || "Other";
+      bySkill.set(skill, (bySkill.get(skill) ?? 0) + 1);
+      const year = String(new Date(c.issueDate).getFullYear() || "—");
+      byYear.set(year, (byYear.get(year) ?? 0) + 1);
+    }
+
+    const processed = msgs.filter((m: any) => m.processed).length;
+    const verified = certs.filter((c: any) => c.isVerified).length;
+
+    return {
+      certBySkill: [...bySkill.entries()].map(([name, value]) => ({ name, value })),
+      certByYear: [...byYear.entries()]
+        .map(([name, value]) => ({ name, value }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+      processed,
+      pending: msgs.length - processed,
+      verifiedRate: certs.length ? Math.round((verified / certs.length) * 100) : 0,
+      issuers: new Set(certs.map((c: any) => c.issuer)).size,
+      latestYear: certs.length
+        ? Math.max(...certs.map((c: any) => new Date(c.issueDate).getFullYear() || 0))
+        : 0,
+      totalRecords:
+        (projects.data?.length ?? 0) +
+        (education.data?.length ?? 0) +
+        certs.length +
+        msgs.length,
+    };
+  }, [certificates.data, messages.data, projects.data, education.data]);
 
   return (
     <AdminShell>
@@ -82,8 +124,159 @@ function AdminDashboard() {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard icon={FolderKanban} label="Deployed_Nodes" value={projects.data?.length ?? 0} delay={0} />
           <StatCard icon={GraduationCap} label="Knowledge_Base" value={education.data?.length ?? 0} delay={0.1} />
+          <StatCard icon={Award} label="Certifications" value={certificates.data?.length ?? 0} delay={0.15} />
           <StatCard icon={Mail} label="Inbound_Signals" value={messages.data?.length ?? 0} delay={0.2} />
           <StatCard icon={Activity} label="Core_Efficiency" value="98%" delay={0.3} />
+        </div>
+
+        {/* Project Type Distribution Chart */}
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.4, duration: 1 }}
+          className="mt-20 rounded-[4rem] border border-border bg-white p-12 dark:bg-white/5 shadow-[0_40px_100px_rgba(0,0,0,0.03)]"
+        >
+          <div className="px-12 py-12 flex items-center justify-between border-b border-border/10 bg-muted/5">
+            <div className="space-y-1">
+              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary">Node Classification</span>
+              <h3 className="text-4xl font-display font-medium tracking-tight text-foreground italic">Architecture Mix</h3>
+            </div>
+          </div>
+
+          <div className="px-12 py-8">
+            <ResponsiveContainer width="100%" height={280}>
+              <BarChart data={[
+                { name: "Frontend", value: projects.data?.filter((p: any) => p.type === "frontend").length ?? 0 },
+                { name: "Backend", value: projects.data?.filter((p: any) => p.type === "backend").length ?? 0 },
+                { name: "Fullstack", value: projects.data?.filter((p: any) => p.type === "fullstack").length ?? 0 },
+                { name: "Mobile", value: projects.data?.filter((p: any) => p.type === "mobile").length ?? 0 },
+              ]}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                <XAxis dataKey="name" stroke="#a1a1aa" tickLine={false} axisLine={false} fontSize={11} />
+                <YAxis stroke="#a1a1aa" tickLine={false} axisLine={false} hide domain={["auto", "auto"]} allowDecimals={false} />
+                <Tooltip contentStyle={{ backgroundColor: "#fff", border: "1px solid #f0f0f0", borderRadius: "16px" }} />
+                <Bar dataKey="value" fill="#10b981" radius={[8, 8, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </motion.div>
+
+        {/* ===== Analytics: credentials + inbox health ===== */}
+        <div className="mt-20 grid gap-8 lg:grid-cols-2">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-[3rem] border border-border bg-white dark:bg-white/5"
+          >
+            <div className="border-b border-border/10 bg-muted/5 px-10 py-8">
+              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary">Credential Analysis</span>
+              <h3 className="font-display text-3xl italic tracking-tight text-foreground">Skills Coverage</h3>
+            </div>
+            <div className="px-6 py-6">
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={analytics.certBySkill}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" stroke="#a1a1aa" tickLine={false} axisLine={false} fontSize={11} />
+                  <YAxis stroke="#a1a1aa" tickLine={false} axisLine={false} hide domain={["auto", "auto"]} allowDecimals={false} />
+                  <Tooltip contentStyle={{ backgroundColor: "#fff", border: "1px solid #f0f0f0", borderRadius: "16px" }} />
+                  <Bar dataKey="value" fill="#FF4D00" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-[3rem] border border-border bg-white dark:bg-white/5"
+          >
+            <div className="border-b border-border/10 bg-muted/5 px-10 py-8">
+              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary">Credential Analysis</span>
+              <h3 className="font-display text-3xl italic tracking-tight text-foreground">Earned Per Year</h3>
+            </div>
+            <div className="px-6 py-6">
+              <ResponsiveContainer width="100%" height={240}>
+                <BarChart data={analytics.certByYear}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
+                  <XAxis dataKey="name" stroke="#a1a1aa" tickLine={false} axisLine={false} fontSize={11} />
+                  <YAxis stroke="#a1a1aa" tickLine={false} axisLine={false} hide domain={["auto", "auto"]} allowDecimals={false} />
+                  <Tooltip contentStyle={{ backgroundColor: "#fff", border: "1px solid #f0f0f0", borderRadius: "16px" }} />
+                  <Bar dataKey="value" fill="#1A1A1A" radius={[8, 8, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-12">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-[3rem] border border-border bg-white dark:bg-white/5 lg:col-span-5"
+          >
+            <div className="border-b border-border/10 bg-muted/5 px-10 py-8">
+              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary">Inbox Health</span>
+              <h3 className="font-display text-3xl italic tracking-tight text-foreground">Signal Triage</h3>
+            </div>
+            <div className="px-6 py-6">
+              <ResponsiveContainer width="100%" height={240}>
+                <PieChart>
+                  <Pie
+                    data={[
+                      { name: "Processed", value: analytics.processed },
+                      { name: "Pending", value: analytics.pending },
+                    ]}
+                    dataKey="value"
+                    innerRadius={62}
+                    outerRadius={88}
+                    paddingAngle={3}
+                    strokeWidth={0}
+                  >
+                    <Cell fill="#FF4D00" />
+                    <Cell fill="#DADADC" />
+                  </Pie>
+                  <Tooltip contentStyle={{ backgroundColor: "#fff", border: "1px solid #f0f0f0", borderRadius: "16px" }} />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="flex items-center justify-center gap-8 pb-2 text-[11px] font-bold uppercase tracking-widest text-muted-foreground">
+                <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#FF4D00]" /> Processed · {analytics.processed}</span>
+                <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-[#DADADC]" /> Pending · {analytics.pending}</span>
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.9, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="rounded-[3rem] border border-border bg-white dark:bg-white/5 lg:col-span-7"
+          >
+            <div className="border-b border-border/10 bg-muted/5 px-10 py-8">
+              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary">Registry Insights</span>
+              <h3 className="font-display text-3xl italic tracking-tight text-foreground">System Totals</h3>
+            </div>
+            <dl className="divide-y divide-border/10 px-10">
+              {[
+                { label: "Total records across registries", value: analytics.totalRecords },
+                { label: "Verified credential rate", value: `${analytics.verifiedRate}%` },
+                { label: "Distinct issuing organizations", value: analytics.issuers },
+                { label: "Latest credential year", value: analytics.latestYear || "—" },
+                { label: "Pending inbox signals", value: analytics.pending },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between gap-6 py-5">
+                  <dt className="text-sm font-medium text-muted-foreground">{row.label}</dt>
+                  <dd className="font-display text-2xl tracking-tight text-foreground tabular-nums">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </motion.div>
         </div>
 
         <div className="mt-20 grid gap-12 lg:grid-cols-12">
@@ -153,7 +346,9 @@ function AdminDashboard() {
               <div className="space-y-4">
                 {[
                   { to: "/admin/projects", label: "Push New Node", icon: FolderKanban, primary: true },
+                  { to: "/admin/certificates", label: "Register Credential", icon: Award },
                   { to: "/admin/education", label: "Log Academic Update", icon: GraduationCap },
+                  { to: "/admin/mcp", label: "Connect MCP", icon: Bot },
                   { to: "/dev", label: "System Lab Console", icon: Zap },
                 ].map((link) => (
                   <Link 

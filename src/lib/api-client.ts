@@ -27,6 +27,21 @@ export interface Education {
   notes?: string;
 }
 
+export interface Certificate {
+  id: string;
+  name: string;
+  issuer: string;
+  credentialId?: string;
+  issueDate: string;
+  expiryDate?: string;
+  credentialUrl?: string;
+  imageUrl?: string;
+  description?: string;
+  skill?: string;
+  isVerified: boolean;
+  createdAtUtc: string;
+}
+
 interface Envelope<T> {
   success: boolean;
   statusCode: number;
@@ -35,7 +50,7 @@ interface Envelope<T> {
   errors?: unknown;
 }
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "https://zeyadportfolio.runasp.net";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "";
 
 function normalizePath(path: string): string {
   if (path.startsWith("/api/v1/")) return path;
@@ -76,6 +91,23 @@ function mapEducation(serverEducation: any): Education {
   };
 }
 
+function mapCertificate(serverCertificate: any): Certificate {
+  return {
+    id: serverCertificate.id,
+    name: serverCertificate.name,
+    issuer: serverCertificate.issuer,
+    credentialId: serverCertificate.credentialId ?? undefined,
+    issueDate: typeof serverCertificate.issueDate === "string" ? serverCertificate.issueDate : "",
+    expiryDate: serverCertificate.expiryDate ?? undefined,
+    credentialUrl: serverCertificate.credentialUrl ?? undefined,
+    imageUrl: serverCertificate.imageUrl ?? undefined,
+    description: serverCertificate.description ?? undefined,
+    skill: serverCertificate.skill ?? undefined,
+    isVerified: serverCertificate.isVerified ?? false,
+    createdAtUtc: serverCertificate.createdAtUtc ?? "",
+  };
+}
+
 function transformResponse(path: string, payload: any, method: Method): any {
   const data = payload?.data ?? payload;
 
@@ -88,6 +120,11 @@ function transformResponse(path: string, payload: any, method: Method): any {
   if (path.includes("/education")) {
     if (Array.isArray(data)) return data.map(mapEducation);
     if (data?.id) return mapEducation(data);
+  }
+
+  if (path.includes("/certificates")) {
+    if (Array.isArray(data)) return data.map(mapCertificate);
+    if (data?.id) return mapCertificate(data);
   }
 
   if (path.endsWith("/auth/login") || path.endsWith("/auth/refresh")) {
@@ -103,6 +140,7 @@ function transformResponse(path: string, payload: any, method: Method): any {
     return {
       projects: data?.projects ?? 0,
       education: data?.education ?? 0,
+      certificates: data?.certificates ?? 0,
       contacts: data?.contacts ?? 0,
       uploads: data?.uploads ?? 0,
     };

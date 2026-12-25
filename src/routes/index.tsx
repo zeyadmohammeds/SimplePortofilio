@@ -39,7 +39,7 @@ function Index() {
       <SideScrollIndicator />
       <div className="pb-32">
         {/* HERO SECTION */}
-        <section ref={heroRef} className="responsive-shell relative pt-40 lg:pt-60 min-h-[90vh] flex flex-col items-center text-center">
+        <section ref={heroRef} className="responsive-shell relative flex min-h-[90svh] flex-col items-center pt-32 text-center sm:pt-40 lg:pt-60">
           <motion.div style={{ opacity: heroOpacity, scale: heroScale }} className="max-w-6xl w-full">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -51,8 +51,9 @@ function Index() {
               Available for New Endeavors
             </motion.div>
 
+            <div data-parallax="60">
             <motion.h1
-              className="font-display text-7xl sm:text-9xl lg:text-[11rem] tracking-tight leading-[0.8] text-foreground mb-16 overflow-hidden"
+              className="mb-12 font-display text-[clamp(3.25rem,13vw,11rem)] leading-[0.8] tracking-tight text-foreground overflow-hidden sm:mb-16"
             >
               {"Zeyad".split("").map((letter, i) => (
                 <motion.span
@@ -88,6 +89,7 @@ function Index() {
                 Software Architect.
               </motion.span>
             </motion.h1>
+            </div>
 
             <motion.div
               initial={{ opacity: 0 }}
@@ -100,14 +102,14 @@ function Index() {
                 Based in Cairo, Egypt.
               </p>
               
-              <div className="flex flex-wrap items-center justify-center gap-6">
+              <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6">
                 <Magnetic strength={0.3}>
-                  <Link to="/projects" className="h-16 flex items-center px-10 rounded-full bg-foreground text-background font-medium hover:scale-105 transition-transform shadow-xl shadow-black/10">
+                  <Link to="/projects" className="press flex min-h-14 touch-manipulation items-center rounded-full bg-foreground px-8 text-background shadow-xl shadow-black/10 sm:h-16 sm:px-10">
                     Explore my work
                   </Link>
                 </Magnetic>
                 <Magnetic strength={0.3}>
-                  <Link to="/contact" className="h-16 flex items-center px-10 rounded-full border border-border font-medium hover:bg-muted transition-colors">
+                  <Link to="/contact" className="press flex min-h-14 touch-manipulation items-center rounded-full border border-border px-8 hover:bg-muted sm:h-16 sm:px-10">
                     Start a conversation
                   </Link>
                 </Magnetic>
@@ -119,10 +121,10 @@ function Index() {
 
         {/* SELECTED PROJECTS GRID */}
         <section className="responsive-shell pt-40">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-24">
+          <div className="mb-16 flex flex-col justify-between gap-8 sm:mb-24 md:flex-row md:items-end" data-reveal="up">
             <div className="space-y-4">
               <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary">Selected Projects</span>
-              <h2 className="font-display text-6xl lg:text-8xl leading-none">The <span className="italic">Portfolio.</span></h2>
+              <h2 className="font-display text-5xl leading-none sm:text-6xl lg:text-8xl">The <span className="italic">Portfolio.</span></h2>
             </div>
             <Link to="/projects" className="group flex items-center gap-3 text-sm font-medium uppercase tracking-widest hover:text-primary transition-colors pb-2">
               View all works
@@ -188,8 +190,8 @@ function Index() {
         </section>
 
         {/* TECH MARQUEE */}
-        <section className="mt-20 py-40 border-y border-border overflow-hidden bg-muted/30">
-          <div className="flex whitespace-nowrap">
+        <section className="mt-20 overflow-hidden border-y border-border bg-muted/30 py-24 sm:py-40" aria-label="Technologies">
+          <div className="flex whitespace-nowrap will-change-transform" data-velocity-skew>
             {[1, 2].map((_, i) => (
               <motion.div
                 key={i}
@@ -211,9 +213,9 @@ function Index() {
         {/* REFINED EXPERTISE SECTION */}
         <section className="responsive-shell pt-60 pb-20">
           <div className="grid gap-24 lg:grid-cols-[1fr_1.5fr] items-start">
-            <div className="sticky top-40">
+            <div className="top-40 lg:sticky" data-reveal="left">
               <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary mb-6 block">Capabilities</span>
-              <h2 className="font-display text-6xl lg:text-8xl leading-[0.9] mb-10">Expertise <br /> & <span className="italic">Vision.</span></h2>
+              <h2 className="font-display text-5xl lg:text-8xl leading-[0.9] mb-10">Expertise <br /> & <span className="italic">Vision.</span></h2>
               <p className="text-muted-foreground text-xl leading-relaxed max-w-md font-medium">
                 I bridge the gap between high-level conceptual design and production-ready technical architecture.
               </p>

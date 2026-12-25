@@ -14,6 +14,9 @@ import { FloatingLogs } from "@/components/floating-logs";
 import { CustomCursor } from "@/components/custom-cursor";
 
 import { RobotAssistant } from "@/components/3d/robot-assistant";
+import { ScrollEngine } from "@/components/motion/scroll-engine";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
+import { BackToTop } from "@/components/ui/back-to-top";
 import { Toaster } from "sonner";
 import { emitRobotAction, emitRobotIntent, emitRobotSequence } from "@/lib/robot-state";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
@@ -74,7 +77,11 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      {
+        name: "viewport",
+        content:
+          "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
       { title: "Zeyad Mohammed - Full Stack Developer" },
       {
         name: "description",
@@ -130,7 +137,6 @@ function InnerRoot() {
   const { theme, isAdmin } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
-  const [scrollProgress, setScrollProgress] = React.useState(0);
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -166,7 +172,9 @@ function InnerRoot() {
     const route = location.pathname;
     const routeAction = route.startsWith("/dev")
       ? "Running"
-      : route.startsWith("/projects") || route.startsWith("/education")
+      : route.startsWith("/projects") ||
+          route.startsWith("/education") ||
+          route.startsWith("/certificates")
         ? "Walking"
         : route.startsWith("/contact")
           ? "Standing"
@@ -199,9 +207,6 @@ function InnerRoot() {
     let lastY = window.scrollY;
     let lastAt = performance.now();
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(max > 0 ? window.scrollY / max : 0);
-
       const now = performance.now();
       const deltaY = Math.abs(window.scrollY - lastY);
       const deltaT = Math.max(1, now - lastAt);
@@ -234,15 +239,19 @@ function InnerRoot() {
 
   return (
     <>
-      <div className="fixed left-0 top-0 z-[110] h-[3px] w-full bg-transparent">
+      <ScrollEngine />
+      <div className="pointer-events-none fixed left-0 top-0 z-[110] h-[3px] w-full bg-transparent">
         <div
-          className="h-full bg-gradient-to-r from-primary via-accent to-info transition-[width] duration-150"
-          style={{ width: `${scrollProgress * 100}%` }}
+          id="scroll-progress-bar"
+          className="h-full w-full origin-left bg-gradient-to-r from-primary via-accent to-info will-change-transform"
+          style={{ transform: "scaleX(0)" }}
         />
       </div>
       <CommandPalette />
       <FloatingLogs />
       <CustomCursor />
+      <MobileBottomNav />
+      <BackToTop />
 
       <ErrorBoundary>
         <RobotAssistant />

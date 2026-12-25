@@ -11,6 +11,9 @@ import {
   X,
   Command,
   ArrowUpRight,
+  Award,
+  Bot,
+  Terminal,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -20,7 +23,9 @@ const NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
   { to: "/admin/education", label: "Education", icon: GraduationCap, exact: false },
+  { to: "/admin/certificates", label: "Certifications", icon: Award, exact: false },
   { to: "/admin/messages", label: "Messages", icon: Mail, exact: false },
+  { to: "/admin/mcp", label: "MCP Connect", icon: Bot, exact: false },
 ] as const;
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -28,6 +33,27 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const loc = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
+
+  // Real backend reachability for the header status pill (silent raw fetch).
+  useEffect(() => {
+    const base = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const res = await fetch(`${base}/api/v1/projects`);
+        if (!cancelled) setApiOnline(res.ok);
+      } catch {
+        if (!cancelled) setApiOnline(false);
+      }
+    };
+    check();
+    const id = window.setInterval(check, 30000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
+  }, []);
 
   function handleLogout() {
     logout();
@@ -90,6 +116,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <span>Public Core</span>
                 </Link>
               </li>
+              <li>
+                <Link to="/dev"
+                  className="group flex items-center gap-4 px-6 py-4 rounded-[1.5rem] text-sm font-semibold text-muted-foreground transition-all hover:bg-white/50 hover:text-foreground dark:hover:bg-white/5">
+                  <Terminal className="h-5 w-5 opacity-40 group-hover:opacity-100 transition-opacity" />
+                  <span>Developer Lab</span>
+                  <ArrowUpRight className="ml-auto h-4 w-4 opacity-0 transition-opacity group-hover:opacity-60" />
+                </Link>
+              </li>
             </ul>
           </div>
         </nav>
@@ -127,8 +161,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
           <div className="flex items-center gap-4">
              <div className="flex items-center gap-3 rounded-full border border-border bg-white/50 px-5 py-2 text-[10px] font-bold text-muted-foreground uppercase tracking-widest backdrop-blur-md dark:bg-white/5">
-                <span className="h-2 w-2 rounded-full bg-success animate-pulse" />
-                Node_Healthy
+                <span
+                  className={`h-2 w-2 rounded-full animate-pulse ${
+                    apiOnline === null ? "bg-amber-500" : apiOnline ? "bg-green-500" : "bg-destructive"
+                  }`}
+                />
+                {apiOnline === null ? "Node_Checking" : apiOnline ? "Node_Healthy" : "Node_Offline"}
              </div>
           </div>
         </header>

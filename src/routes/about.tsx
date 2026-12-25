@@ -47,10 +47,10 @@ function About() {
   return (
     <PageShell>
       <SideScrollIndicator />
-      <div ref={containerRef} className="pb-32 pt-40 lg:pt-56 overflow-hidden">
+      <div ref={containerRef} className="overflow-hidden pb-24 pt-32 sm:pb-32 sm:pt-40 lg:pt-56">
         <section className="responsive-shell">
           {/* INTRO */}
-          <div className="grid gap-20 lg:grid-cols-[1.2fr_0.8fr] items-start mb-40">
+          <div className="mb-24 grid items-start gap-12 sm:mb-40 lg:grid-cols-[1.2fr_0.8fr] lg:gap-20">
             <motion.div
               style={{ y: textY }}
               initial={{ opacity: 0, y: 30 }}

@@ -16,6 +16,7 @@ import {
   GraduationCap,
   Calendar,
   Eye,
+  Search,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -61,6 +62,15 @@ function EducationAdmin() {
   const [editing, setEditing] = useState<Education | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Education | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
+
+  const filtered = (data ?? []).filter((e) => {
+    const q = search.trim().toLowerCase();
+    if (!q) return true;
+    return [e.school, e.degree, e.focus, e.years]
+      .filter(Boolean)
+      .some((v) => v!.toLowerCase().includes(q));
+  });
 
   function openNew() { setEditing(null); setDrawerOpen(true); }
   function openEdit(e: Education) { setEditing(e); setDrawerOpen(true); }
@@ -110,23 +120,51 @@ function EducationAdmin() {
           </div>
         </div>
 
+        {/* Search */}
+        <div className="mb-12 flex justify-end">
+          <label className="relative block w-full max-w-sm">
+            <span className="sr-only">Search education entries</span>
+            <Search className="pointer-events-none absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+            <input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              type="search"
+              placeholder="Search school, degree, focus…"
+              className="min-h-12 w-full rounded-full border border-border bg-white/70 py-3 pl-12 pr-5 text-sm font-medium outline-none transition-all placeholder:text-muted-foreground/50 focus:border-primary/40 focus:ring-2 focus:ring-primary/20 dark:bg-white/5"
+            />
+          </label>
+        </div>
+
         {/* List Section */}
         <div className="space-y-4">
           {loading ? (
             Array(3).fill(null).map((_, i) => (
               <div key={i} className="h-32 w-full animate-pulse rounded-[2.5rem] bg-muted/10 border border-border/5" />
             ))
-          ) : (data ?? []).length === 0 ? (
+          ) : filtered.length === 0 ? (
             <div className="flex flex-col items-center justify-center rounded-[3.5rem] border border-dashed border-border bg-muted/5 py-40 text-center">
               <div className="mb-8 flex h-24 w-24 items-center justify-center rounded-full bg-muted/10">
                 <GraduationCap className="h-10 w-10 text-muted-foreground/30" />
               </div>
               <h3 className="font-display text-4xl mb-4 text-foreground">No records found</h3>
-              <p className="text-xl text-muted-foreground">The academic registry is currently empty.</p>
+              <p className="text-xl text-muted-foreground">
+                {(data ?? []).length === 0
+                  ? "The academic registry is currently empty."
+                  : "No entries match this search."}
+              </p>
+              {(data ?? []).length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSearch("")}
+                  className="press mt-8 min-h-11 touch-manipulation rounded-full bg-foreground px-7 text-sm font-bold text-background"
+                >
+                  Clear search
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid gap-6">
-              {(data ?? []).map((e) => (
+              {filtered.map((e) => (
                 <motion.div
                   key={e.id}
                   initial={{ opacity: 0, y: 20 }}
