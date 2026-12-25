@@ -382,10 +382,12 @@ function AdminLogin() {
                   <span
                     className={cn(
                       "h-1.5 w-1.5 rounded-full lg:hidden",
-                      apiOnline ? "bg-green-500" : "bg-destructive",
+                      apiOnline === null ? "animate-pulse bg-amber-500" : apiOnline ? "bg-green-500" : "bg-destructive",
                     )}
                   />
-                  <span className="lg:hidden">API {apiOnline ? "online" : "offline"}</span>
+                  <span className="lg:hidden">
+                    API {apiOnline === null ? "checking" : apiOnline ? "online" : "offline"}
+                  </span>
                 </span>
               </div>
             </motion.div>
